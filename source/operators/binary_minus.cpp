@@ -14,8 +14,9 @@ import std_module;
 
 // Not proposed for standardization
 
-#define OPERATORS_BINARY_MINUS_DEFINITION \
-	constexpr auto operator-(auto && lhs, auto && rhs) OPERATORS_RETURNS( \
+#define OPERATORS_BINARY_MINUS_DEFINITION(...) \
+	template<typename RHS> requires(!std::unsigned_integral<RHS>) \
+	__VA_ARGS__ constexpr auto operator-(auto && lhs, RHS && rhs) OPERATORS_RETURNS( \
 		OPERATORS_FORWARD(lhs) + -OPERATORS_FORWARD(rhs) \
 	)
 
@@ -23,7 +24,7 @@ namespace {
 namespace operators_impl {
 
 struct minus {
-	friend OPERATORS_BINARY_MINUS_DEFINITION
+	OPERATORS_BINARY_MINUS_DEFINITION(friend)
 	friend auto operator<=>(minus, minus) = default;
 };
 
@@ -32,7 +33,7 @@ struct minus {
 
 namespace operators::binary {
 
-export OPERATORS_BINARY_MINUS_DEFINITION
+export OPERATORS_BINARY_MINUS_DEFINITION()
 export using minus = operators_impl::minus;
 
 } // namespace operators::binary
